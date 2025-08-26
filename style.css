@@ -304,15 +304,6 @@ body {
     outline: none;
 }
 
-/* Loading Spinner */
-#loading-spinner.show {
-    display: block !important;
-}
-
-.spinner-border {
-    width: 3rem;
-    height: 3rem;
-}
 
 /* Animations */
 @keyframes fadeIn {
@@ -425,4 +416,73 @@ body {
     font-weight: 500;
     padding: 0.375rem 0.75rem;
     border-radius: 15px;
+}
+
+/* Load More Button Styles */
+.load-more-button {
+    padding: 12px 30px;
+    font-weight: 600;
+    font-size: 1rem;
+    text-transform: uppercase;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    z-index: 1;
+    border-radius: 25px;
+    color: var(--primary-color);
+    background: white;
+    border: 2px solid var(--primary-color);
+    min-width: 200px;
+}
+
+.load-more-button:hover {
+    color: white;
+    border-color: var(--primary-color);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0, 123, 255, 0.3);
+}
+
+.load-more-button:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.load-more-button::before {
+    position: absolute;
+    transition: 0.3s;
+    content: '';
+    width: 0;
+    bottom: 0;
+    background: var(--primary-color);
+    height: 120%;
+    left: -10%;
+    transform: skewX(20deg);
+    z-index: -1;
+}
+
+.load-more-button:hover::before {
+    width: 120%;
+}
+
+.load-more-button:disabled::before {
+    display: none;
+}
+
+/* Load More Button Animation */
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+.load-more-button:not(:disabled):hover {
+    animation: pulse 0.6s ease-in-out;
 }

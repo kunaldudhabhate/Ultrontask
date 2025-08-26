@@ -2,10 +2,11 @@ $(document).ready(function() {
     let products = [];
     let cartCount = 0;
     let filteredProducts = [];
+    let displayedProducts = 0;
+    const productsPerLoad = 12;
 
     // Load products from JSON using AJAX
     function loadProducts() {
-        $('#loading-spinner').addClass('show');
         $('#product-grid').empty();
         
         $.ajax({
@@ -15,12 +16,12 @@ $(document).ready(function() {
             success: function(data) {
                 products = data;
                 filteredProducts = [...products];
-                displayProducts(filteredProducts);
-                $('#loading-spinner').removeClass('show');
+                displayedProducts = 0;
+                displayProducts();
+                updateLoadMoreButton();
             },
             error: function(xhr, status, error) {
                 console.error('Error loading products:', error);
-                $('#loading-spinner').removeClass('show');
                 $('#no-products').show();
                 $('#no-products').html(`
                     <h4>Error loading products</h4>
@@ -30,29 +31,40 @@ $(document).ready(function() {
         });
     }
 
-    // Display products in the grid
-    function displayProducts(productsToDisplay) {
+    // Display products with load more functionality
+    function displayProducts(loadMore = false) {
         const productGrid = $('#product-grid');
-        productGrid.empty();
+        
+        if (!loadMore) {
+            productGrid.empty();
+            displayedProducts = 0;
+        }
 
-        if (productsToDisplay.length === 0) {
+        if (filteredProducts.length === 0) {
             $('#no-products').show();
+            $('#load-more-btn').hide();
             return;
         } else {
             $('#no-products').hide();
         }
 
-        productsToDisplay.forEach(function(product) {
+        // Calculate products to show
+        const startIndex = displayedProducts;
+        const endIndex = Math.min(startIndex + productsPerLoad, filteredProducts.length);
+        const productsToShow = filteredProducts.slice(startIndex, endIndex);
+
+        productsToShow.forEach(function(product, index) {
             const productCard = createProductCard(product);
             productGrid.append(productCard);
+            
+            // Add animation delay
+            setTimeout(() => {
+                $(productCard).find('.product-card').addClass('fadeIn');
+            }, index * 50);
         });
 
-        // Animate cards on load
-        $('.product-card').each(function(index) {
-            $(this).css({
-                'animation-delay': `${index * 0.05}s`
-            });
-        });
+        displayedProducts = endIndex;
+        updateLoadMoreButton();
     }
 
     // Create product card HTML
@@ -90,6 +102,18 @@ $(document).ready(function() {
         `;
         
         return cardHtml;
+    }
+
+    // Update load more button visibility
+    function updateLoadMoreButton() {
+        const loadMoreBtn = $('#load-more-btn');
+        
+        if (displayedProducts >= filteredProducts.length) {
+            loadMoreBtn.hide();
+        } else {
+            loadMoreBtn.show();
+            loadMoreBtn.html(`<i class="bi bi-plus-circle"></i> Load More`);
+        }
     }
 
     // Add to cart functionality
@@ -176,7 +200,9 @@ $(document).ready(function() {
             });
         }
         
-        displayProducts(filteredProducts);
+        displayedProducts = 0;
+        displayProducts();
+        updateLoadMoreButton();
     });
 
     // Clear search on escape key
@@ -184,8 +210,26 @@ $(document).ready(function() {
         if (e.key === 'Escape') {
             $(this).val('');
             filteredProducts = [...products];
-            displayProducts(filteredProducts);
+            displayedProducts = 0;
+            displayProducts();
+            updateLoadMoreButton();
         }
+    });
+
+    // Load More button functionality
+    $(document).on('click', '#load-more-btn', function(e) {
+        e.preventDefault();
+        const button = $(this);
+        
+        // Show loading state
+        button.html('<i class="bi bi-hourglass-split"></i> Loading...');
+        button.prop('disabled', true);
+        
+        // Simulate loading delay for better UX
+        setTimeout(() => {
+            displayProducts(true);
+            button.prop('disabled', false);
+        }, 500);
     });
 
     // Product modal functionality
